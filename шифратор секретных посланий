@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔐 Шифратор посланий</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/nunito@latest/cyrillic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/nunito@latest/cyrillic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/nunito@latest/cyrillic-800-normal.css">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(160deg,#d87aee 0%,#e997ff 50%,#f0a8ff 100%);
+  color:#2a0a2e;
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;
+}
+#app{
+  width:100%;max-width:420px;height:100vh;max-height:900px;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#e997ff 0%,#e088f5 100%);
+}
+.header{
+  padding:20px 20px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+}
+.logo-icon{
+  width:44px;height:44px;
+  background:linear-gradient(135deg,#9afff1,#7ae8d8);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  box-shadow:0 4px 14px rgba(154,255,241,0.4);
+}
+.logo-text{
+  font-size:18px;font-weight:800;
+  color:#2a0a2e;
+  letter-spacing:-0.5px;
+}
+.logo-sub{
+  font-size:10px;font-weight:700;
+  color:#6b2a70;opacity:0.7;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.header-btn{
+  width:40px;height:40px;
+  background:rgba(42,10,46,0.08);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.header-btn:active{transform:scale(0.92)}
+.content{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:0 16px 100px;
+  scroll-behavior:smooth;
+}
+.content::-webkit-scrollbar{display:none}
+.card{
+  background:#e997ff;
+  border-radius:28px;
+  padding:20px;
+  margin-bottom:14px;
+  box-shadow:0 8px 24px rgba(42,10,46,0.12),inset 0 1px 0 rgba(255,255,255,0.3);
+  border:1px solid rgba(255,255,255,0.2);
+  backdrop-filter:blur(10px);
+  animation:slideUp 0.4s ease;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.card-title{
+  font-size:15px;font-weight:800;
+  color:#2a0a2e;
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.label{
+  font-size:11px;font-weight:700;
+  color:#6b2a70;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  margin-bottom:6px;
+  display:block;
+}
+.input,.textarea{
+  width:100%;
+  background:rgba(42,10,46,0.08);
+  border:2px solid transparent;
+  border-radius:16px;
+  padding:14px 16px;
+  font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:600;
+  color:#2a0a2e;
+  outline:none;
+  transition:all 0.2s;
+  margin-bottom:12px;
+  resize:none;
+}
+.input:focus,.textarea:focus{
+  border-color:#9afff1;
+  background:rgba(154,255,241,0.15);
+}
+.textarea{min-height:80px;line-height:1.5}
+.input::placeholder,.textarea::placeholder{color:#6b2a70;opacity:0.5}
+.btn{
+  width:100%;
+  background:#9afff1;
+  color:#2a0a2e;
+  border:none;
+  border-radius:18px;
+  padding:16px;
+  font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:800;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 14px rgba(154,255,241,0.3);
+  margin-top:4px;
+}
+.btn:active{transform:scale(0.97)}
+.btn-secondary{
+  background:rgba(42,10,46,0.1);
+  box-shadow:none;
+}
+.btn-small{
+  padding:10px 16px;
+  font-size:13px;
+  border-radius:14px;
+  width:auto;
+}
+.btn-danger{
+  background:rgba(255,100,100,0.2);
+  color:#8b0000;
+}
+.method-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:12px;
+}
+.method-btn{
+  background:rgba(42,10,46,0.08);
+  border:2px solid transparent;
+  border-radius:16px;
+  padding:12px 10px;
+  font-family:'Nunito',sans-serif;
+  font-size:12px;font-weight:700;
+  color:#2a0a2e;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.method-btn.active{
+  background:#9afff1;
+  border-color:#9afff1;
+  box-shadow:0 4px 14px rgba(154,255,241,0.4);
+}
+.method-btn .emoji{font-size:22px}
+.method-btn .name{font-size:11px}
+.result-box{
+  background:rgba(42,10,46,0.12);
+  border-radius:18px;
+  padding:16px;
+  margin-top:12px;
+  position:relative;
+  min-height:60px;
+  word-break:break-all;
+  line-height:1.6;
+  font-size:14px;
+  font-weight:600;
+}
+.result-box .copy-btn{
+  position:absolute;top:8px;right:8px;
+  background:#9afff1;
+  border:none;border-radius:10px;
+  padding:6px 10px;
+  font-size:11px;font-weight:800;
+  cursor:pointer;
+  font-family:'Nunito',sans-serif;
+}
+.tabs{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(42,10,46,0.95);
+  backdrop-filter:blur(20px);
+  border-radius:28px 28px 0 0;
+  padding:10px 12px 20px;
+  display:flex;justify-content:space-around;
+  box-shadow:0 -4px 20px rgba(42,10,46,0.2);
+}
+.tab{
+  flex:1;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 4px;
+  border-radius:16px;
+  cursor:pointer;
+  transition:all 0.2s;
+  background:transparent;border:none;
+  color:rgba(255,255,255,0.5);
+  font-family:'Nunito',sans-serif;
+}
+.tab.active{
+  background:rgba(154,255,241,0.15);
+  color:#9afff1;
+}
+.tab .emoji{font-size:22px}
+.tab .label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px}
+.camera-container{
+  position:relative;
+  width:100%;
+  aspect-ratio:3/4;
+  background:#2a0a2e;
+  border-radius:22px;
+  overflow:hidden;
+  margin-bottom:12px;
+}
+.camera-container video{
+  width:100%;height:100%;
+  object-fit:cover;
+}
+.camera-overlay{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(42,10,46,0.6);
+  color:#9afff1;
+  font-weight:700;
+  font-size:14px;
+  text-align:center;
+  padding:20px;
+}
+.scan-frame{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:70%;height:40%;
+  border:3px solid #9afff1;
+  border-radius:16px;
+  pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(42,10,46,0.3);
+}
+.scan-frame::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#9afff1,transparent);
+  animation:scanLine 2s ease-in-out infinite;
+}
+@keyframes scanLine{
+  0%,100%{top:0}
+  50%{top:calc(100% - 3px)}
+}
+.ar-result{
+  position:absolute;
+  bottom:20px;left:20px;right:20px;
+  background:rgba(154,255,241,0.95);
+  border-radius:18px;
+  padding:14px;
+  color:#2a0a2e;
+  font-weight:700;
+  font-size:13px;
+  animation:popIn 0.3s ease;
+  max-height:40%;
+  overflow-y:auto;
+}
+@keyframes popIn{
+  from{opacity:0;transform:scale(0.8)}
+  to{opacity:1;transform:scale(1)}
+}
+.history-item{
+  background:rgba(42,10,46,0.08);
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:10px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.history-item:active{transform:scale(0.98)}
+.history-item .date{
+  font-size:10px;font-weight:700;
+  color:#6b2a70;opacity:0.7;
+  text-transform:uppercase;letter-spacing:0.5px;
+}
+.history-item .method{
+  font-size:11px;font-weight:800;
+  color:#9afff1;
+  background:rgba(42,10,46,0.1);
+  padding:2px 8px;border-radius:8px;
+  display:inline-block;
+  margin:4px 0;
+}
+.history-item .preview{
+  font-size:13px;font-weight:600;
+  color:#2a0a2e;
+  overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.empty-state{
+  text-align:center;
+  padding:40px 20px;
+  color:#6b2a70;
+  opacity:0.6;
+}
+.empty-state .emoji{font-size:48px;margin-bottom:12px}
+.empty-state .text{font-size:14px;font-weight:700}
+.slider-container{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:12px;
+}
+.slider-container input[type=range]{
+  flex:1;
+  -webkit-appearance:none;
+  height:6px;
+  background:rgba(42,10,46,0.15);
+  border-radius:3px;
+  outline:none;
+}
+.slider-container input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:22px;height:22px;
+  background:#9afff1;
+  border-radius:50%;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(154,255,241,0.5);
+}
+.slider-value{
+  background:#9afff1;
+  padding:4px 10px;
+  border-radius:10px;
+  font-size:13px;font-weight:800;
+  min-width:36px;text-align:center;
+}
+.toast{
+  position:fixed;top:20px;left:50%;
+  transform:translateX(-50%) translateY(-100px);
+  background:#2a0a2e;
+  color:#9afff1;
+  padding:12px 20px;
+  border-radius:14px;
+  font-size:13px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);
+  z-index:1000;
+  transition:transform 0.3s ease;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.progress-bar{
+  height:6px;
+  background:rgba(42,10,46,0.15);
+  border-radius:3px;
+  overflow:hidden;
+  margin-top:8px;
+}
+.progress-bar .fill{
+  height:100%;
+  background:linear-gradient(90deg,#9afff1,#7ae8d8);
+  border-radius:3px;
+  transition:width 0.3s;
+}
+.hint{
+  font-size:11px;
+  color:#6b2a70;
+  opacity:0.7;
+  margin-top:6px;
+  line-height:1.4;
+  font-weight:600;
+}
+.badge{
+  display:inline-block;
+  background:#9afff1;
+  color:#2a0a2e;
+  padding:2px 8px;
+  border-radius:8px;
+  font-size:10px;font-weight:800;
+  margin-left:6px;
+}
+.divider{
+  height:1px;
+  background:rgba(42,10,46,0.1);
+  margin:12px 0;
+}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== STATE ====================
+const STORAGE_KEY = 'secretMessenger_v1';
+const defaultState = {
+  tab: 'create',
+  method: 'zero-width',
+  secret: '',
+  cover: '',
+  caesarKey: 3,
+  leetIntensity: 1,
+  encrypted: '',
+  decrypted: '',
+  history: [],
+  cameraOn: false,
+  scanResult: null,
+  ocrProgress: 0,
+  ocrLoading: false
+};
+
+let state = loadState();
+let cameraStream = null;
+
+function loadState(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) return {...defaultState, ...JSON.parse(saved), cameraOn:false, scanResult:null, ocrProgress:0, ocrLoading:false};
+  }catch(e){}
+  return {...defaultState};
+}
+function saveState(){
+  const toSave = {...state};
+  delete toSave.cameraOn; delete toSave.scanResult; 
+  delete toSave.ocrProgress; delete toSave.ocrLoading;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+}
+
+// ==================== ENCRYPTION METHODS ====================
+const ZW = {
+  ZERO: '\u200B',
+  ONE: '\u200C', 
+  SEP: '\u200D',
+  WORD: '\uFEFF'
+};
+
+function encodeZeroWidth(text){
+  if(!text) return '';
+  return text.split('').map(char => {
+    const code = char.charCodeAt(0);
+    const binary = code.toString(2).padStart(16, '0');
+    return binary.split('').map(b => b === '0' ? ZW.ZERO : ZW.ONE).join('');
+  }).join(ZW.SEP);
+}
+
+function decodeZeroWidth(text){
+  if(!text) return '';
+  const regex = new RegExp(`[${ZW.ZERO}${ZW.ONE}${ZW.SEP}${ZW.WORD}]+`, 'g');
+  const matches = text.match(regex);
+  if(!matches) return '';
+  const full = matches.join('');
+  const chars = full.split(ZW.SEP).filter(s => s.length > 0);
+  return chars.map(seq => {
+    const binary = seq.split('').map(c => c === ZW.ZERO ? '0' : '1').join('');
+    if(binary.length === 0) return '';
+    try { return String.fromCharCode(parseInt(binary, 2)); } catch(e){ return ''; }
+  }).join('');
+}
+
+function insertZeroWidth(secret, cover){
+  if(!secret || !cover) return cover;
+  const encoded = encodeZeroWidth(secret);
+  const words = cover.split(' ');
+  const result = words.map((w, i) => {
+    const chunkSize = Math.ceil(encoded.length / words.length);
+    const chunk = encoded.slice(i * chunkSize, (i+1) * chunkSize);
+    if(i === 0) return w + chunk;
+    return chunk + w;
+  }).join(' ');
+  return result;
+}
+
+const leetMap = {
+  'а':'4','б':'6','в':'8','г':'9','д':'g','е':'3','ё':'3','ж':'*','з':'3',
+  'и':'1','й':'i','к':'k','л':'l','м':'m','н':'h','о':'0','п':'n','р':'p',
+  'с':'$','т':'7','у':'y','ф':'f','х':'x','ц':'c','ч':'4','ш':'w','щ':'w',
+  'ъ':'\'','ы':'ı','ь':'\'','э':'3','ю':'10','я':'9',
+  'А':'4','Б':'6','В':'8','Г':'9','Д':'g','Е':'3','Ё':'3','Ж':'*','З':'3',
+  'И':'1','Й':'i','К':'k','Л':'l','М':'m','Н':'h','О':'0','П':'n','Р':'p',
+  'С':'$','Т':'7','У':'y','Ф':'f','Х':'x','Ц':'c','Ч':'4','Ш':'w','Щ':'w',
+  'Ъ':'\'','Ы':'ı','Ь':'\'','Э':'3','Ю':'10','Я':'9',
+  'a':'4','e':'3','o':'0','i':'1','s':'$','t':'7','b':'6','g':'9',
+  'A':'4','E':'3','O':'0','I':'1','S':'$','T':'7','B':'6','G':'9'
+};
+
+function encodeLeet(text, intensity){
+  if(!text) return '';
+  const keys = Object.keys(leetMap);
+  return text.split('').map(c => {
+    if(intensity === 1){
+      return leetMap[c] !== undefined && Math.random() > 0.3 ? leetMap[c] : c;
+    } else if(intensity === 2){
+      return leetMap[c] !== undefined ? leetMap[c] : c;
+    } else {
+      return leetMap[c] !== undefined ? leetMap[c] : c;
+    }
+  }).join('');
+}
+
+function decodeLeet(text){
+  if(!text) return '';
+  const reverse = {};
+  Object.entries(leetMap).forEach(([k,v]) => { if(!reverse[v]) reverse[v] = k; });
+  return text.split('').map(c => reverse[c] || c).join('');
+}
+
+function caesarEncode(text, shift){
+  if(!text) return '';
+  return text.split('').map(c => {
+    const code = c.charCodeAt(0);
+    if(code >= 1040 && code <= 1071){
+      return String.fromCharCode((code - 1040 + shift) % 32 + 1040);
+    }
+    if(code >= 1072 && code <= 1103){
+      return String.fromCharCode((code - 1072 + shift) % 32 + 1072);
+    }
+    if(code >= 65 && code <= 90){
+      return String.fromCharCode((code - 65 + shift) % 26 + 65);
+    }
+    if(code >= 97 && code <= 122){
+      return String.fromCharCode((code - 97 + shift) % 26 + 97);
+    }
+    return c;
+  }).join('');
+}
+
+function caesarDecode(text, shift){
+  return caesarEncode(text, 32 - (shift % 32));
+}
+
+const acrosticDict = {
+  'А':['Ангел','Арбуз','Автобус','Апельсин','Астра','Алмаз','Ананас','Аист','Академия','Апрель'],
+  'Б':['Бабочка','Банан','Бегемот','Барабан','Букет','Бублик','Белка','Берег','Бригада','Благодарю'],
+  'В':['Волшебник','Велосипед','Верблюд','Ветер','Вишня','Воробей','Встреча','Восход','Витрина','Вечер'],
+  'Г':['Гитара','Город','Горизонт','Голубь','Галактика','Герой','Гроздь','Гранат','Группа','Гений'],
+  'Д':['Дельфин','Дорога','Долина','Друзья','Дерево','Домашка','Деньги','Дракон','Достоинство','Движение'],
+  'Е':['Единорог','Ежевика','Енот','Ель','Европей'],
+  'Ж':['Жираф','Жасмин','Жемчуг','Журнал','Желание','Жемчужина','Жюри'],
+  'З':['Звезда','Зебра','Зонтик','Замок','Закат','Зеркало','Земля','Зимой','Загадка','Золото'],
+  'И':['Индеец','Игрушка','Искра','Изумруд','История','Июль','Империя','Инициатива'],
+  'Й':['Йогурт','Йод','Йога'],
+  'К':['Космос','Книга','Корона','Котенок','Клубника','Кристалл','Картинка','Каникулы','Компас','Красота'],
+  'Л':['Луна','Лев','Лимон','Ландшафт','Лестница','Лавина','Лепесток','Легенда','Лаборатория','Лаванда'],
+  'М':['Молния','Музыка','Медведь','Мечта','Маяк','Математика','Мастер','Мудрость','Мороженое','Меридиан'],
+  'Н':['Ночь','Небо','Носорог','Наука','Наряд','Новинка','Надежда','Наставник','Нектар','Наслаждение'],
+  'О':['Облако','Океан','Орёл','Остров','Огонь','Ожерелье','Олимпиада','Оптимизм','Открытие','Осень'],
+  'П':['Планета','Птица','Подарок','Победа','Приключение','Пирамида','Поэзия','Праздник','Премия','Путешествие'],
+  'Р':['Радуга','Роза','Ракета','Робот','Рисунок','Рассвет','Революция','Ритм','Ромашка','Родина'],
+  'С':['Солнце','Слон','Сказка','Секрет','Созвездие','Сюрприз','Свобода','Сияние','Сокровище','Смелость'],
+  'Т':['Тигр','Торт','Туман','Талант','Тишина','Тайна','Творчество','Триумф','Тропа','Традиция'],
+  'У':['Улитка','Улыбка','Учитель','Университет','Ураган','Успех','Удивление','Узор','Уникальный'],
+  'Ф':['Фея','Фонтан','Флаг','Фантазия','Фрукт','Феникс','Формула','Фестиваль','Фиалка','Факел'],
+  'Х':['Хамелеон','Хрусталь','Художник','Храбрость','Хижина','Хобби','Хор'],
+  'Ц':['Цветок','Цирк','Царство','Цель','Цитата','Цемент','Цена'],
+  'Ч':['Чудо','Часы','Черника','Чемпион','Чертог','Часть','Честность'],
+  'Ш':['Школа','Шоколад','Шарик','Шторм','Шедевр','Шепот','Ширма'],
+  'Щ':['Щенок','Щедрость','Щипцы','Щука'],
+  'Ъ':['Ъ'],
+  'Ы':['Ы'],
+  'Ь':['Ь'],
+  'Э':['Эхо','Эверест','Энергия','Экипаж','Эмоция','Эталон','Эрудит'],
+  'Ю':['Юнга','Юмор','Юпитер','Юность','Ювелир','Юла'],
+  'Я':['Яблоко','Яхта','Яркость','Янтарь','Ягода','Якорь','Явление']
+};
+
+function generateAcrostic(secret){
+  if(!secret) return '';
+  const words = secret.toUpperCase().split('').map(letter => {
+    const variants = acrosticDict[letter] || [letter];
+    return variants[Math.floor(Math.random() * variants.length)];
+  });
+  return words.join(' ');
+}
+
+function decodeAcrostic(text){
+  if(!text) return '';
+  return text.split(/\s+/).map(w => w[0] || '').join('');
+}
+
+// ==================== MAIN ENCODE/DECODE ====================
+function encrypt(){
+  const {method, secret, cover, caesarKey, leetIntensity} = state;
+  let result = '';
+  switch(method){
+    case 'zero-width':
+      result = insertZeroWidth(secret, cover || 'Обычный текст для прикрытия');
+      break;
+    case 'leet':
+      result = encodeLeet(secret || cover, leetIntensity);
+      break;
+    case 'caesar':
+      result = caesarEncode(secret || cover, caesarKey);
+      break;
+    case 'acrostic':
+      result = generateAcrostic(secret);
+      break;
+  }
+  state.encrypted = result;
+  saveState();
+  return result;
+}
+
+function decrypt(){
+  const {method, encrypted, caesarKey} = state;
+  let result = '';
+  switch(method){
+    case 'zero-width':
+      result = decodeZeroWidth(encrypted);
+      break;
+    case 'leet':
+      result = decodeLeet(encrypted);
+      break;
+    case 'caesar':
+      result = caesarDecode(encrypted, caesarKey);
+      break;
+    case 'acrostic':
+      result = decodeAcrostic(encrypted);
+      break;
+  }
+  state.decrypted = result;
+  saveState();
+  return result;
+}
+
+// ==================== UI ====================
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text).then(() => showToast('✨ Скопировано!'));
+}
+
+function addToHistory(){
+  if(!state.encrypted) return;
+  const item = {
+    id: Date.now(),
+    date: new Date().toLocaleString('ru-RU', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+    method: state.method,
+    secret: state.secret,
+    cover: state.cover,
+    encrypted: state.encrypted,
+    caesarKey: state.caesarKey
+  };
+  state.history.unshift(item);
+  if(state.history.length > 30) state.history = state.history.slice(0, 30);
+  saveState();
+  showToast('💾 Сохранено в историю');
+}
+
+function deleteHistoryItem(id){
+  state.history = state.history.filter(i => i.id !== id);
+  saveState();
+  render();
+}
+
+function clearHistory(){
+  if(confirm('Очистить всю историю?')){
+    state.history = [];
+    saveState();
+    render();
+  }
+}
+
+function loadFromHistory(item){
+  state.method = item.method;
+  state.secret = item.secret || '';
+  state.cover = item.cover || '';
+  state.encrypted = item.encrypted || '';
+  state.caesarKey = item.caesarKey || 3;
+  state.tab = 'decrypt';
+  saveState();
+  render();
+}
+
+const methodNames = {
+  'zero-width': {emoji:'👻', name:'Невидимый', desc:'Скрытые символы'},
+  'leet': {emoji:'🎭', name:'Leet', desc:'Замена букв'},
+  'caesar': {emoji:'🏛️', name:'Цезарь', desc:'Сдвиг алфавита'},
+  'acrostic': {emoji:'📜', name:'Акростих', desc:'Первые буквы'}
+};
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">🔐</div>
+        <div>
+          <div class="logo-text">Шифратор</div>
+          <div class="logo-sub">Секретные послания</div>
+        </div>
+      </div>
+      <div class="header-btn" onclick="showAbout()">ℹ️</div>
+    </div>
+    <div class="content">
+      ${renderTab()}
+    </div>
+    <nav class="tabs">
+      <button class="tab ${state.tab==='create'?'active':''}" onclick="switchTab('create')">
+        <span class="emoji">✍️</span>
+        <span class="label">Создать</span>
+      </button>
+      <button class="tab ${state.tab==='decrypt'?'active':''}" onclick="switchTab('decrypt')">
+        <span class="emoji">🔓</span>
+        <span class="label">Раскрыть</span>
+      </button>
+      <button class="tab ${state.tab==='camera'?'active':''}" onclick="switchTab('camera')">
+        <span class="emoji">📸</span>
+        <span class="label">Камера</span>
+      </button>
+      <button class="tab ${state.tab==='history'?'active':''}" onclick="switchTab('history')">
+        <span class="emoji">📚</span>
+        <span class="label">История</span>
+      </button>
+    </nav>
+  `;
+  attachEvents();
+}
+
+function renderTab(){
+  switch(state.tab){
+    case 'create': return renderCreate();
+    case 'decrypt': return renderDecrypt();
+    case 'camera': return renderCamera();
+    case 'history': return renderHistory();
+  }
+}
+
+function renderCreate(){
+  return `
+    <div class="card">
+      <div class="card-title">🎯 Метод шифрования</div>
+      <div class="method-grid">
+        ${Object.entries(methodNames).map(([key, m]) => `
+          <button class="method-btn ${state.method===key?'active':''}" onclick="setMethod('${key}')">
+            <span class="emoji">${m.emoji}</span>
+            <span class="name">${m.name}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="hint">${methodNames[state.method].desc}</div>
+    </div>
+
+    ${renderMethodSettings()}
+
+    <div class="card">
+      <div class="card-title">🔒 Секретное послание</div>
+      <label class="label">Что спрятать?</label>
+      <textarea class="textarea" id="secret" placeholder="Встречаемся в 5 у школы... 💕">${state.secret}</textarea>
+      
+      ${state.method === 'zero-width' ? `
+        <label class="label">Текст-прикрытие</label>
+        <textarea class="textarea" id="cover" placeholder="Домашка по математике: решить 5 примеров...">${state.cover}</textarea>
+        <div class="hint">👆 Этот текст увидят все. Секрет будет спрятан внутри него невидимыми символами.</div>
+      ` : state.method === 'acrostic' ? `
+        <div class="hint">📜 Приложение создаст предложение, где первые буквы слов образуют твой секрет.</div>
+      ` : `
+        <label class="label">Или текст-прикрытие (опционально)</label>
+        <textarea class="textarea" id="cover" placeholder="Обычный текст...">${state.cover}</textarea>
+      `}
+    </div>
+
+    <div class="card">
+      <button class="btn" onclick="handleEncrypt()">
+        🔐 Зашифровать послание
+      </button>
+      ${state.encrypted ? `
+        <div class="result-box">
+          <button class="copy-btn" onclick="copyText(document.getElementById('enc-result').textContent)">📋</button>
+          <div id="enc-result" style="padding-right:40px">${escapeHtml(state.encrypted)}</div>
+          <div class="hint" style="margin-top:10px">📏 Длина: ${state.encrypted.length} символов</div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-small btn-secondary" onclick="copyText(state.encrypted)">📋 Копировать</button>
+          <button class="btn btn-small" onclick="addToHistory()">💾 Сохранить</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderMethodSettings(){
+  if(state.method === 'caesar'){
+    return `
+      <div class="card">
+        <div class="card-title">⚙️ Ключ шифра</div>
+        <label class="label">Сдвиг букв: <span class="badge">${state.caesarKey}</span></label>
+        <div class="slider-container">
+          <input type="range" min="1" max="31" value="${state.caesarKey}" id="caesar-slider" oninput="updateCaesar(this.value)">
+        </div>
+        <div class="hint">Пример: при сдвиге 3 "А" → "Г", "Б" → "Д"</div>
+      </div>
+    `;
+  }
+  if(state.method === 'leet'){
+    return `
+      <div class="card">
+        <div class="card-title">⚙️ Интенсивность</div>
+        <label class="label">Уровень замены</label>
+        <div class="method-grid">
+          <button class="method-btn ${state.leetIntensity===1?'active':''}" onclick="setLeet(1)">
+            <span class="emoji">🌱</span>
+            <span class="name">Лёгкий</span>
+          </button>
+          <button class="method-btn ${state.leetIntensity===2?'active':''}" onclick="setLeet(2)">
+            <span class="emoji">🔥</span>
+            <span class="name">Полный</span>
+          </button>
+        </div>
+        <div class="hint">Пример: "привет" → "пр1v37" или "4р1в37"</div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function renderDecrypt(){
+  return `
+    <div class="card">
+      <div class="card-title">🔍 Метод расшифровки</div>
+      <div class="method-grid">
+        ${Object.entries(methodNames).map(([key, m]) => `
+          <button class="method-btn ${state.method===key?'active':''}" onclick="setMethod('${key}')">
+            <span class="emoji">${m.emoji}</span>
+            <span class="name">${m.name}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    ${state.method === 'caesar' ? `
+      <div class="card">
+        <div class="card-title">⚙️ Ключ шифра</div>
+        <label class="label">Сдвиг: <span class="badge">${state.caesarKey}</span></label>
+        <div class="slider-container">
+          <input type="range" min="1" max="31" value="${state.caesarKey}" id="caesar-slider" oninput="updateCaesar(this.value)">
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="card">
+      <div class="card-title">📨 Зашифрованный текст</div>
+      <label class="label">Вставь записку</label>
+      <textarea class="textarea" id="encrypted-input" placeholder="Вставь сюда зашифрованный текст...">${state.encrypted}</textarea>
+      <div class="hint">
+        ${state.method === 'zero-width' ? '👻 Невидимые символы уже внутри текста. Просто вставь и расшифруй!' : 
+          state.method === 'acrostic' ? '📜 Прочитай первые буквы каждого слова.' :
+          '🔓 Выбери правильный метод и ключ.'}
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn" onclick="handleDecrypt()">
+        🔓 Расшифровать
+      </button>
+      ${state.decrypted ? `
+        <div class="result-box" style="background:linear-gradient(135deg,rgba(154,255,241,0.3),rgba(154,255,241,0.1))">
+          <div style="font-size:11px;font-weight:800;color:#6b2a70;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">✨ Секретное послание:</div>
+          <div style="font-size:16px;font-weight:700;color:#2a0a2e;line-height:1.5">${escapeHtml(state.decrypted)}</div>
+          <button class="copy-btn" onclick="copyText(state.decrypted)">📋</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderCamera(){
+  return `
+    <div class="card" style="padding:14px">
+      <div class="card-title">📸 Шифр-камера</div>
+      <div class="camera-container" id="camera-box">
+        <video id="camera-video" autoplay playsinline muted style="display:${state.cameraOn?'block':'none'}"></video>
+        <div class="camera-overlay" id="camera-overlay" style="display:${state.cameraOn?'none':'flex'}">
+          <div>
+            <div style="font-size:48px;margin-bottom:12px">📷</div>
+            <div>Нажми кнопку, чтобы включить камеру</div>
+          </div>
+        </div>
+        ${state.cameraOn ? '<div class="scan-frame"></div>' : ''}
+        ${state.scanResult ? `
+          <div class="ar-result">
+            <div style="font-size:10px;font-weight:800;color:#6b2a70;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">🔓 Расшифровано:</div>
+            <div style="font-size:13px">${escapeHtml(state.scanResult)}</div>
+          </div>
+        ` : ''}
+        ${state.ocrLoading ? `
+          <div class="camera-overlay" style="background:rgba(42,10,46,0.85)">
+            <div style="width:80%">
+              <div style="font-size:24px;margin-bottom:12px">🔍</div>
+              <div style="margin-bottom:12px">Распознаю текст...</div>
+              <div class="progress-bar">
+                <div class="fill" style="width:${state.ocrProgress}%"></div>
+              </div>
+              <div style="font-size:11px;margin-top:8px;opacity:0.7">${Math.round(state.ocrProgress)}%</div>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+      <div class="row">
+        <button class="btn btn-small ${state.cameraOn?'btn-danger':''}" onclick="toggleCamera()">
+          ${state.cameraOn ? '⏹️ Выключить' : '▶️ Включить'}
+        </button>
+        <button class="btn btn-small" onclick="scanFrame()" ${!state.cameraOn?'disabled style="opacity:0.5"':''}>
+          🔍 Сканировать
+        </button>
+      </div>
+      <div class="hint" style="margin-top:10px">
+        💡 Наведи камеру на записку и нажми "Сканировать". Приложение найдёт скрытый текст!
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⌨️ Ручной ввод</div>
+      <label class="label">Или вставь текст с записки</label>
+      <textarea class="textarea" id="manual-input" placeholder="Вставь текст с записки сюда..."></textarea>
+      <button class="btn" onclick="handleManualScan()">🔓 Расшифровать</button>
+      <div id="manual-result"></div>
+    </div>
+  `;
+}
+
+function renderHistory(){
+  if(state.history.length === 0){
+    return `
+      <div class="card">
+        <div class="empty-state">
+          <div class="emoji">📭</div>
+          <div class="text">История пуста</div>
+          <div class="hint" style="margin-top:8px">Создай первое секретное послание!</div>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between">
+        <span>📚 История посланий</span>
+        <button class="btn btn-small btn-danger" onclick="clearHistory()" style="margin:0;padding:6px 12px;font-size:11px">🗑️</button>
+      </div>
+      ${state.history.map(item => `
+        <div class="history-item" onclick="loadFromHistory(${JSON.stringify(item).replace(/"/g,'&quot;')})">
+          <div class="date">${item.date}</div>
+          <div class="method">${methodNames[item.method]?.emoji || '🔐'} ${methodNames[item.method]?.name || item.method}</div>
+          <div class="preview">${escapeHtml(item.secret || item.encrypted).substring(0, 50)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ==================== EVENT HANDLERS ====================
+function switchTab(tab){
+  if(state.tab === 'camera' && tab !== 'camera' && cameraStream){
+    stopCamera();
+  }
+  state.tab = tab;
+  saveState();
+  render();
+  if(tab === 'camera') initCameraUI();
+}
+
+function setMethod(method){
+  state.method = method;
+  saveState();
+  render();
+}
+
+function setLeet(level){
+  state.leetIntensity = level;
+  saveState();
+  render();
+}
+
+function updateCaesar(val){
+  state.caesarKey = parseInt(val);
+  saveState();
+  const badge = document.querySelector('.badge');
+  if(badge) badge.textContent = val;
+}
+
+function handleEncrypt(){
+  const secretEl = document.getElementById('secret');
+  const coverEl = document.getElementById('cover');
+  if(secretEl) state.secret = secretEl.value;
+  if(coverEl) state.cover = coverEl.value;
+  if(!state.secret && state.method !== 'acrostic'){
+    showToast('⚠️ Введи секретное послание');
+    return;
+  }
+  if(state.method === 'zero-width' && !state.cover){
+    showToast('⚠️ Нужен текст-прикрытие');
+    return;
+  }
+  encrypt();
+  saveState();
+  render();
+  showToast('✨ Послание зашифровано!');
+}
+
+function handleDecrypt(){
+  const inputEl = document.getElementById('encrypted-input');
+  if(inputEl) state.encrypted = inputEl.value;
+  if(!state.encrypted){
+    showToast('⚠️ Вставь зашифрованный текст');
+    return;
+  }
+  decrypt();
+  saveState();
+  render();
+  if(state.decrypted){
+    showToast('🔓 Послание раскрыто!');
+  } else {
+    showToast('❌ Не удалось расшифровать');
+  }
+}
+
+function handleManualScan(){
+  const input = document.getElementById('manual-input').value;
+  const resultDiv = document.getElementById('manual-result');
+  if(!input){
+    showToast('⚠️ Введи текст');
+    return;
+  }
+  // Try all methods
+  const results = [];
+  
+  const zw = decodeZeroWidth(input);
+  if(zw && zw.length > 0) results.push({method:'zero-width', text:zw});
+  
+  for(let key = 1; key <= 31; key++){
+    const c = caesarDecode(input, key);
+    if(c !== input && /[а-яё]/i.test(c)) results.push({method:'caesar', key, text:c});
+  }
+  
+  const acr = decodeAcrostic(input);
+  if(acr && acr.length > 2) results.push({method:'acrostic', text:acr});
+  
+  if(results.length === 0){
+    resultDiv.innerHTML = `<div class="result-box" style="margin-top:12px"><div style="text-align:center;opacity:0.6">🤷 Скрытый текст не найден. Попробуй другой метод.</div></div>`;
+    return;
+  }
+  
+  resultDiv.innerHTML = `
+    <div class="result-box" style="margin-top:12px">
+      <div style="font-size:11px;font-weight:800;color:#6b2a70;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">🎯 Найдено ${results.length} вариантов:</div>
+      ${results.slice(0, 5).map(r => `
+        <div style="padding:8px;background:rgba(154,255,241,0.2);border-radius:12px;margin-bottom:6px">
+          <div style="font-size:10px;font-weight:800;color:#6b2a70">${methodNames[r.method]?.emoji} ${methodNames[r.method]?.name}${r.key ? ' (ключ '+r.key+')' : ''}</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px">${escapeHtml(r.text)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ==================== CAMERA ====================
+async function initCameraUI(){
+  // UI is already rendered
+}
+
+async function toggleCamera(){
+  if(state.cameraOn){
+    stopCamera();
+  } else {
+    await startCamera();
+  }
+}
+
+async function startCamera(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 960} },
+      audio: false
+    });
+    cameraStream = stream;
+    state.cameraOn = true;
+    render();
+    setTimeout(() => {
+      const video = document.getElementById('camera-video');
+      if(video){
+        video.srcObject = stream;
+        video.style.display = 'block';
+      }
+    }, 100);
+  }catch(e){
+    showToast('❌ Нет доступа к камере: ' + e.message);
+  }
+}
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  state.cameraOn = false;
+  state.scanResult = null;
+  state.ocrLoading = false;
+  render();
+}
+
+async function scanFrame(){
+  if(!cameraStream) return;
+  const video = document.getElementById('camera-video');
+  if(!video) return;
+  
+  state.ocrLoading = true;
+  state.ocrProgress = 0;
+  state.scanResult = null;
+  render();
+  
+  // Re-attach stream after render
+  setTimeout(() => {
+    const v = document.getElementById('camera-video');
+    if(v && cameraStream){
+      v.srcObject = cameraStream;
+    }
+  }, 50);
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0);
+  const dataUrl = canvas.toDataURL('image/png');
+  
+  try{
+    const result = await Tesseract.recognize(dataUrl, 'rus+eng', {
+      logger: m => {
+        if(m.status === 'recognizing text'){
+          state.ocrProgress = m.progress * 100;
+          const pb = document.querySelector('.progress-bar .fill');
+          const pt = document.querySelector('.camera-overlay div:last-child');
+          if(pb) pb.style.width = state.ocrProgress + '%';
+        }
+      }
+    });
+    
+    const text = result.data.text;
+    state.ocrLoading = false;
+    
+    if(!text || text.trim().length < 2){
+      state.scanResult = '🤷 Текст не распознан. Попробуй ближе.';
+    } else {
+      // Try to decode
+      let decoded = decodeZeroWidth(text);
+      if(decoded && decoded.length > 0){
+        state.scanResult = '✨ ' + decoded;
+      } else {
+        const acr = decodeAcrostic(text);
+        if(acr && acr.length > 3 && /[А-Я]/.test(acr)){
+          state.scanResult = '📜 Акростих: ' + acr;
+        } else {
+          state.scanResult = '📝 Распознанный текст:\n' + text.substring(0, 200) + '\n\n💡 Скрытого текста не найдено. Попробуй ручной ввод.';
+        }
+      }
+    }
+  }catch(e){
+    state.ocrLoading = false;
+    state.scanResult = '❌ Ошибка: ' + e.message;
+  }
+  render();
+  setTimeout(() => {
+    const v = document.getElementById('camera-video');
+    if(v && cameraStream) v.srcObject = cameraStream;
+  }, 50);
+}
+
+function showAbout(){
+  alert('🔐 Шифратор секретных посланий\n\n✍️ Создавай зашифрованные записки\n🔓 Расшифровывай послания друзей\n📸 Сканируй записки камерой\n\n4 метода шифрования:\n👻 Невидимый — скрытые символы\n🎭 Leet — замена букв\n🏛️ Цезарь — сдвиг алфавита\n📜 Акростих — первые буквы\n\nВсе данные хранятся локально 📱');
+}
+
+function attachEvents(){
+  // Auto-save inputs
+  const secret = document.getElementById('secret');
+  const cover = document.getElementById('cover');
+  const encrypted = document.getElementById('encrypted-input');
+  
+  if(secret) secret.addEventListener('input', e => { state.secret = e.target.value; saveState(); });
+  if(cover) cover.addEventListener('input', e => { state.cover = e.target.value; saveState(); });
+  if(encrypted) encrypted.addEventListener('input', e => { state.encrypted = e.target.value; saveState(); });
+}
+
+// ==================== INIT ====================
+window.addEventListener('beforeunload', () => {
+  if(cameraStream) stopCamera();
+});
+
+render();
+</script>
+</body>
+</html>
